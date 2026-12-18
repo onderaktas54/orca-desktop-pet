@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orca Desktop Pet</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="stage" class="stage">
+    <!-- Top Speech Bubble: Spatial Chromatic Liquid Glass -->
+    <div id="bubble" class="bubble interactive collapsed">
+      <div class="bubble-head">
+        <span id="status-dot" class="status-dot done"></span>
+        <span id="bubble-title" class="bubble-title">Orca</span>
+        <span class="bubble-sep">·</span>
+        <span id="bubble-age" class="bubble-age"></span>
+        <div class="bubble-actions">
+          <button id="btn-refresh" class="mini-btn" type="button" title="Refresh">↻</button>
+          <button id="btn-bubble-toggle" class="mini-btn" type="button" title="Expand / Collapse">⤢</button>
+          <button id="btn-bubble-hide" class="mini-btn" type="button" title="Hide bubble">−</button>
+        </div>
+      </div>
+      <div id="bubble-body" class="bubble-body">Connecting...</div>
+      <svg class="bubble-tail" viewBox="0 0 24 12" width="22" height="11" aria-hidden="true">
+        <path class="bubble-tail-fill" d="M2 0 L12 10 L22 0 Z" />
+        <path class="bubble-tail-stroke" d="M2.5 0.5 L12 10 L21.5 0.5" fill="none" />
+      </svg>
+    </div>
+
+    <!-- Middle Hero 3D Mascot -->
+    <div id="pet-zone" class="pet-zone interactive" title="Drag to move · Right-click for themes & size">
+      <div id="pet-controls" class="pet-controls">
+        <button id="btn-mascot-picker" class="pill-btn" type="button" title="Change mascot">✦</button>
+        <button id="btn-toggle-panels" class="pill-btn" type="button" title="Hide bubble & chat into pet">▾</button>
+        <button id="btn-close-app" class="pill-btn danger" type="button" title="Quit pet">×</button>
+      </div>
+      <div id="pet-sprite-wrap" class="pet-sprite-wrap state-idle">
+        <img id="pet-img" class="pet-img" alt="Orca Pet" draggable="false" />
+        <div id="pet-sheet" class="pet-sheet hidden" role="img" aria-label="Orca Pet"></div>
+      </div>
+    </div>
+
+    <!-- Mascot Switcher Popover (Liquid Glass) -->
+    <div id="mascot-popover" class="glass-popover mascot-popover interactive hidden" role="dialog" aria-label="Choose mascot">
+      <div class="popover-head">
+        <span class="popover-title">Choose Mascot</span>
+        <button id="btn-mascot-close" class="mini-btn" type="button" title="Close">×</button>
+      </div>
+      <div id="mascot-grid" class="mascot-grid"></div>
+    </div>
+
+    <!-- Chat Target Picker Popover (Liquid Glass, replaces native select) -->
+    <div id="chat-popover" class="glass-popover chat-popover interactive hidden" role="dialog" aria-label="Target Orca chat">
+      <div class="popover-head">
+        <span class="popover-title">Target Orca Chat</span>
+        <button id="btn-chat-picker-close" class="mini-btn" type="button" title="Close">×</button>
+      </div>
+      <div id="chat-list" class="chat-list"></div>
+    </div>
+
+    <!-- Right-Click Control Center Context Menu on Pet (Size + 14 Themes + Quick Actions) -->
+    <div id="pet-context-menu" class="glass-popover pet-context-menu interactive hidden" role="menu" aria-label="Pet menu">
+      <div class="ctx-head">
+        <span class="ctx-section-label">Pet Size</span>
+        <button id="ctx-menu-close" class="mini-btn" type="button" title="Close">×</button>
+      </div>
+      <div class="ctx-size-seg" role="group" aria-label="Pet size">
+        <button class="ctx-seg-btn" type="button" data-size-choice="s" title="Small (108px)">S</button>
+        <button class="ctx-seg-btn" type="button" data-size-choice="m" title="Medium (140px)">M</button>
+        <button class="ctx-seg-btn" type="button" data-size-choice="l" title="Large (168px)">L</button>
+        <button class="ctx-seg-btn" type="button" data-size-choice="xl" title="Full Size (192px)">XL</button>
+      </div>
+
+      <div class="ctx-divider"></div>
+      <div class="ctx-scroll">
+        <div class="ctx-section-label">Liquid Glass Tints</div>
+        <div class="ctx-theme-grid">
+          <button class="ctx-theme-chip" type="button" data-theme-choice="spatial" role="menuitemradio">
+            <span class="ctx-swatch swatch-spatial"></span>
+            <span class="ctx-label">Spatial</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="obsidian" role="menuitemradio">
+            <span class="ctx-swatch swatch-obsidian"></span>
+            <span class="ctx-label">Obsidian</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="clear" role="menuitemradio">
+            <span class="ctx-swatch swatch-clear"></span>
+            <span class="ctx-label">Clear</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="aurora" role="menuitemradio">
+            <span class="ctx-swatch swatch-aurora"></span>
+            <span class="ctx-label">Aurora</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="sakura" role="menuitemradio">
+            <span class="ctx-swatch swatch-sakura"></span>
+            <span class="ctx-label">Sakura</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="amber" role="menuitemradio">
+            <span class="ctx-swatch swatch-amber"></span>
+            <span class="ctx-label">Amber</span>
+          </button>
+        </div>
+
+        <div class="ctx-section-label ctx-sub-label">Style Themes</div>
+        <div class="ctx-theme-grid">
+          <button class="ctx-theme-chip" type="button" data-theme-choice="fluted" role="menuitemradio">
+            <span class="ctx-swatch swatch-fluted"></span>
+            <span class="ctx-label">Fluted Glass</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="chrome" role="menuitemradio">
+            <span class="ctx-swatch swatch-chrome"></span>
+            <span class="ctx-label">Chrome</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="frosted-ice" role="menuitemradio">
+            <span class="ctx-swatch swatch-ice"></span>
+            <span class="ctx-label">Ice Bento</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="cyber-hud" role="menuitemradio">
+            <span class="ctx-swatch swatch-cyber"></span>
+            <span class="ctx-label">Cyber-HUD</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="marshmallow" role="menuitemradio">
+            <span class="ctx-swatch swatch-marshmallow"></span>
+            <span class="ctx-label">Cozy Cloud</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="grimoire" role="menuitemradio">
+            <span class="ctx-swatch swatch-grimoire"></span>
+            <span class="ctx-label">Grimoire</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="pixel-rpg" role="menuitemradio">
+            <span class="ctx-swatch swatch-pixel"></span>
+            <span class="ctx-label">Pixel RPG</span>
+          </button>
+          <button class="ctx-theme-chip" type="button" data-theme-choice="swiss-leica" role="menuitemradio">
+            <span class="ctx-swatch swatch-leica"></span>
+            <span class="ctx-label">Swiss Leica</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ctx-divider"></div>
+      <div class="ctx-actions-grid">
+        <button id="ctx-mascot" class="ctx-action-btn" type="button" role="menuitem">
+          <span class="ctx-icon">✦</span><span>Mascot</span>
+        </button>
+        <button id="ctx-chat" class="ctx-action-btn" type="button" role="menuitem">
+          <span class="ctx-icon">💬</span><span>Chats</span>
+        </button>
+        <button id="ctx-toggle-panels" class="ctx-action-btn" type="button" role="menuitem">
+          <span class="ctx-icon">▾</span><span id="ctx-toggle-label">Hide</span>
+        </button>
+        <button id="ctx-close" class="ctx-action-btn danger" type="button" role="menuitem">
+          <span class="ctx-icon">×</span><span>Quit</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Single-Line Spatial Liquid Glass Pill Dock -->
+    <div id="chatbox" class="chatbox interactive">
+      <div class="chat-pill-row">
+        <div class="pill-tools">
+          <button id="btn-chat-picker" class="pill-tool-btn" type="button" title="Select target chat">
+            <span id="chat-picker-dot" class="picker-dot"></span>
+          </button>
+          <button id="btn-steer" class="pill-tool-btn steer-btn" type="button" title="Steer running turn immediately (--now)">⚡</button>
+        </div>
+        <textarea
+          id="chat-input"
+          class="chat-input"
+          rows="1"
+          placeholder="Message Orca..."
+          spellcheck="false"
+        ></textarea>
+        <button id="btn-send" class="send-btn" type="button" title="Send (Enter)">↑</button>
+      </div>
+      <div id="chat-feedback" class="chat-feedback hidden"></div>
+    </div>
+  </div>
+
+  <script src="./renderer.js"></script>
+</body>
+</html>

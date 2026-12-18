@@ -1,0 +1,35 @@
+{
+  "id": "nova-bit",
+  "name": "Nova-Bit",
+  "theme": "scifi",
+  "frameWidth": 192,
+  "frameHeight": 192,
+  "states": {
+    "idle": {
+      "file": "idle.png",
+      "frames": 8,
+      "fps": 8
+    },
+    "working": {
+      "file": "working.png",
+      "frames": 8,
+      "fps": 12
+    },
+    "waiting": {
+      "file": "waiting.png",
+      "frames": 8,
+      "fps": 8
+    },
+    "celebrate": {
+      "file": "celebrate.png",
+      "frames": 8,
+      "fps": 12
+    },
+    "drag": {
+      "file": "drag.png",
+      "frames": 4,
+      "fps": 10
+    }
+  },
+  "thumb": "thumb.png"
+}

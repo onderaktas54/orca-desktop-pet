@@ -1,0 +1,1847 @@
+:root {
+  --fg: #f7f9fc;
+  --muted: rgba(226, 234, 248, 0.70);
+  --working: #4ade80;
+  --waiting: #facc15;
+  --done: rgba(226, 236, 252, 0.74);
+  --danger: #fb7185;
+  --pet-size: 140px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--font);
+  color: var(--fg);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto 76px;
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px 8px;
+  gap: 4px;
+  overflow: hidden;
+}
+
+/* =========================================================================
+   TRUE SPATIAL CHROMATIC LIQUID GLASS (Apple iOS 26 / visionOS Meniscus Glass)
+   ========================================================================= */
+.bubble,
+.chatbox,
+.glass-popover {
+  --gx: 20%;
+  --gy: 10%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 26%, transparent 55%),
+    radial-gradient(115% 85% at 14% -5%, rgba(190, 242, 255, 0.28) 0%, transparent 52%),
+    radial-gradient(110% 85% at 88% 108%, rgba(204, 152, 255, 0.26) 0%, transparent 54%),
+    linear-gradient(
+      160deg,
+      rgba(150, 176, 212, 0.22) 0%,
+      rgba(30, 38, 54, 0.48) 50%,
+      rgba(50, 38, 72, 0.46) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.36),
+    0 3px 12px rgba(0, 0, 0, 0.20),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.52),
+    inset 0 -1.5px 2px rgba(208, 162, 255, 0.30),
+    inset 1.5px 0 2px rgba(150, 238, 255, 0.24);
+  backdrop-filter: blur(24px) saturate(175%);
+}
+
+/* Delicate Fresnel chromatic specular edge (bright top-left & bottom-right catchlights) */
+.bubble::before,
+.chatbox::before,
+.glass-popover::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.15px;
+  background: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(148, 242, 255, 0.56) 18%,
+    rgba(255, 255, 255, 0.10) 46%,
+    rgba(255, 255, 255, 0.08) 62%,
+    rgba(208, 154, 255, 0.56) 84%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Pointer-tracking curved crystal specular sheen */
+.bubble::after,
+.chatbox::after,
+.glass-popover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    180px circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(152, 240, 255, 0.10) 30%,
+    rgba(208, 154, 255, 0.05) 54%,
+    transparent 74%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bubble > *,
+.chatbox > *,
+.glass-popover > * {
+  position: relative;
+  z-index: 3;
+}
+
+/* Top Speech Bubble */
+.bubble {
+  position: relative;
+  align-self: end;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 20px;
+  padding: 10px 14px 11px;
+  margin-bottom: 6px;
+  transform-origin: bottom center;
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1.12, 0.36, 1);
+}
+
+.bubble.collapsed {
+  opacity: 0;
+  transform: translateY(72px) scale(0.14);
+  pointer-events: none;
+}
+
+.bubble-tail {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.24));
+}
+
+.bubble-tail-fill {
+  fill: rgba(48, 52, 72, 0.56);
+}
+
+.bubble-tail-stroke {
+  stroke: rgba(215, 200, 255, 0.45);
+  stroke-width: 1.1;
+}
+
+.bubble-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--done);
+}
+
+.status-dot.working {
+  background: var(--working);
+  box-shadow: 0 0 9px rgba(74, 222, 128, 0.85);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.status-dot.waiting,
+.status-dot.blocked {
+  background: var(--waiting);
+  box-shadow: 0 0 9px rgba(250, 204, 21, 0.75);
+}
+
+.bubble-title {
+  min-width: 0;
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.55);
+}
+
+.bubble-sep {
+  color: rgba(226, 234, 248, 0.45);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.bubble-age {
+  flex: 1;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.bubble-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* Bare minimalist frosted icons (no heavy rings, matching Konsept C) */
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(242, 246, 255, 0.78);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, transform 100ms ease;
+}
+
+.mini-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.bubble-body {
+  font-size: 12.5px;
+  line-height: 1.44;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.62);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  white-space: pre-wrap;
+  user-select: text;
+  cursor: pointer;
+}
+
+.bubble.expanded .bubble-body {
+  display: block;
+  -webkit-line-clamp: unset;
+  max-height: 112px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.bubble-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.bubble-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+}
+
+/* Middle Hero 3D Mascot */
+.pet-zone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  cursor: grab;
+}
+
+.pet-zone::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--pet-size) * 1.02);
+  height: calc(var(--pet-size) * 1.02);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(130, 232, 255, 0.12) 0%,
+    rgba(196, 146, 255, 0.06) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), height 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms ease, opacity 220ms ease;
+}
+
+.pet-zone.dragging {
+  cursor: grabbing;
+}
+
+.pet-zone.dragging::before {
+  transform: scale(1.18);
+  background: radial-gradient(
+    circle,
+    rgba(130, 232, 255, 0.26) 0%,
+    rgba(196, 146, 255, 0.16) 48%,
+    transparent 74%
+  );
+}
+
+.pet-controls {
+  position: absolute;
+  top: 50%;
+  right: -4px;
+  transform: translateY(-50%) translateX(-4px) scale(0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 6;
+}
+
+.pet-zone:hover .pet-controls {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) translateX(0) scale(1);
+}
+
+.pet-zone.dragging .pet-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Luminous Water-Droplet Glass Hover Controls */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.42) 0%, transparent 52%),
+    linear-gradient(145deg, rgba(165, 195, 235, 0.30) 0%, rgba(36, 44, 62, 0.56) 60%, rgba(56, 46, 82, 0.52) 100%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.34),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 1.5px rgba(175, 225, 255, 0.30);
+  backdrop-filter: blur(14px);
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1), border-color 130ms ease, box-shadow 130ms ease;
+}
+
+.pill-btn:hover {
+  border-color: rgba(160, 242, 255, 0.80);
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.38),
+    0 0 12px rgba(140, 236, 255, 0.28),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.82);
+  transform: scale(1.1);
+}
+
+.pill-btn.danger:hover {
+  color: var(--danger);
+  border-color: rgba(251, 113, 133, 0.72);
+}
+
+.pet-sprite-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--pet-size);
+  height: var(--pet-size);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.46));
+  transition:
+    width 220ms cubic-bezier(0.22, 1.12, 0.36, 1),
+    height 220ms cubic-bezier(0.22, 1.12, 0.36, 1),
+    filter 200ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.pet-zone.dragging .pet-sprite-wrap {
+  filter:
+    drop-shadow(0 14px 22px rgba(0, 0, 0, 0.42))
+    drop-shadow(0 0 16px rgba(130, 236, 255, 0.40))
+    drop-shadow(0 0 26px rgba(202, 152, 255, 0.30));
+  transform: scale(1.04);
+}
+
+.pet-sprite-wrap.spritesheet-mode {
+  animation: none !important;
+}
+
+.pet-sprite-wrap.state-idle { animation: bob-idle 1.8s ease-in-out infinite; }
+.pet-sprite-wrap.state-working { animation: bob-working 0.55s ease-in-out infinite; }
+.pet-sprite-wrap.state-waiting { animation: bob-waiting 0.9s ease-in-out infinite; }
+.pet-sprite-wrap.state-celebrate { animation: hop-celebrate 0.45s ease-in-out 3; }
+
+.pet-img {
+  max-width: calc(var(--pet-size) * 0.92);
+  max-height: calc(var(--pet-size) * 0.68);
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transition: max-width 220ms cubic-bezier(0.22, 1.12, 0.36, 1), max-height 220ms cubic-bezier(0.22, 1.12, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pet-img.pop,
+.pet-sheet.pop {
+  animation: pet-pop 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pet-sheet {
+  width: var(--pet-size);
+  height: var(--pet-size);
+  background-repeat: no-repeat;
+  pointer-events: none;
+  image-rendering: auto;
+}
+
+/* =========================================================================
+   BOTTOM SINGLE-LINE LIQUID GLASS PILL DOCK (Exact Konsept C)
+   ========================================================================= */
+.chatbox {
+  position: relative;
+  align-self: start;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 26px;
+  padding: 6px 7px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transform-origin: top center;
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1.12, 0.36, 1);
+}
+
+/* Subtle live state breathing on chat dock when agent is working or waiting */
+.chatbox.agent-working {
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.34),
+    0 0 22px rgba(74, 222, 128, 0.16),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.52),
+    inset 0 -1.5px 2px rgba(74, 222, 128, 0.30);
+}
+
+.chatbox.agent-waiting {
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.34),
+    0 0 22px rgba(250, 204, 21, 0.16),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.52),
+    inset 0 -1.5px 2px rgba(250, 204, 21, 0.34);
+}
+
+.chatbox.collapsed {
+  opacity: 0;
+  transform: translateY(-72px) scale(0.14);
+  pointer-events: none;
+}
+
+.chat-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Left nested frosted capsule: [ Chat Selector | ⚡ Steer ] */
+.pill-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.pill-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(242, 247, 255, 0.85);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, transform 100ms ease;
+}
+
+.pill-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.pill-tool-btn.invalid-target {
+  background: rgba(251, 113, 133, 0.24);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.picker-dot {
+  width: 11px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.90);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+  transition: background 150ms ease, box-shadow 150ms ease;
+}
+
+.picker-dot.working {
+  background: var(--working);
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+}
+
+.picker-dot.waiting,
+.picker-dot.blocked {
+  background: var(--waiting);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.8);
+}
+
+.picker-dot.invalid {
+  background: var(--danger);
+  box-shadow: 0 0 8px rgba(251, 113, 133, 0.9);
+}
+
+.steer-btn.active {
+  background: rgba(250, 204, 21, 0.24);
+  color: var(--waiting);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.30);
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  max-height: 62px;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 4px 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  user-select: text;
+}
+
+.chat-input::-webkit-scrollbar {
+  display: none;
+}
+
+.chat-input::placeholder {
+  color: rgba(232, 240, 255, 0.60);
+}
+
+/* Frosted Liquid Glass Circular Send Button (matching Konsept C) */
+.send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.40);
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.42) 0%, transparent 56%),
+    rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.58);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 110ms ease, background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+}
+
+.send-btn:hover:not(:disabled) {
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.55) 0%, transparent 56%),
+    rgba(155, 238, 255, 0.26);
+  border-color: rgba(160, 242, 255, 0.78);
+  transform: scale(1.06);
+}
+
+.send-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.send-btn:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.chat-feedback {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 0 8px 2px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.chat-feedback.error { color: var(--danger); }
+.chat-feedback.ok { color: var(--working); }
+
+/* =========================================================================
+   FLOATING LIQUID GLASS POPOVERS (Mascot Picker & Chat Target Picker)
+   ========================================================================= */
+.glass-popover {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 22px;
+  padding: 10px 12px;
+  background:
+    radial-gradient(115% 85% at 14% -5%, rgba(190, 242, 255, 0.22) 0%, transparent 52%),
+    radial-gradient(110% 85% at 88% 108%, rgba(204, 152, 255, 0.22) 0%, transparent 54%),
+    linear-gradient(
+      160deg,
+      rgba(56, 68, 92, 0.84) 0%,
+      rgba(22, 26, 38, 0.90) 52%,
+      rgba(36, 30, 54, 0.88) 100%
+    );
+}
+
+.mascot-popover {
+  inset: 12px;
+}
+
+.chat-popover {
+  left: 14px;
+  right: 14px;
+  bottom: 84px;
+  max-height: 264px;
+}
+
+.popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.popover-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.mascot-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  padding-right: 2px;
+}
+
+.chat-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 2px;
+}
+
+.mascot-grid::-webkit-scrollbar,
+.chat-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.mascot-grid::-webkit-scrollbar-thumb,
+.chat-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+}
+
+.mascot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 130ms ease, background 130ms ease, transform 120ms ease;
+}
+
+.mascot-card:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(145, 236, 255, 0.50);
+  transform: translateY(-2px);
+}
+
+.mascot-card.active {
+  border-color: rgba(135, 238, 255, 0.80);
+  background: linear-gradient(145deg, rgba(135, 238, 255, 0.22), rgba(204, 152, 255, 0.18));
+  box-shadow: 0 0 14px rgba(135, 238, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.40);
+}
+
+.mascot-thumb {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.mascot-name {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #ffffff;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mascot-theme {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.chat-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.chat-item:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(145, 236, 255, 0.46);
+}
+
+.chat-item.active {
+  border-color: rgba(135, 238, 255, 0.78);
+  background: linear-gradient(145deg, rgba(135, 238, 255, 0.20), rgba(204, 152, 255, 0.16));
+}
+
+.chat-item-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.chat-item-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-item-sub {
+  font-size: 10px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-empty {
+  padding: 12px 8px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* =========================================================================
+   RIGHT-CLICK LIQUID GLASS CONTROL CENTER ON PET (Size + 6 Themes + Actions)
+   ========================================================================= */
+.pet-context-menu {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 256px;
+  max-height: 432px;
+  padding: 10px;
+  gap: 6px;
+  border-radius: 20px;
+  z-index: 40;
+}
+
+.ctx-scroll {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 244px;
+  padding-right: 2px;
+}
+
+.ctx-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.ctx-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+}
+
+.ctx-sub-label {
+  margin-top: 4px;
+}
+
+.ctx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ctx-section-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 3px;
+}
+
+.ctx-divider {
+  height: 1px;
+  margin: 1px 2px;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+/* Segmented Pet Size Pill [ S | M | L | XL ] */
+.ctx-size-seg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.30);
+}
+
+.ctx-seg-btn {
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 130ms ease;
+}
+
+.ctx-seg-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.10);
+}
+
+.ctx-seg-btn.active {
+  color: #ffffff;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(145, 232, 255, 0.22));
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* 2x3 Compact Liquid Glass Theme Grid */
+.ctx-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ctx-theme-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(248, 251, 255, 0.92);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.ctx-theme-chip:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+.ctx-theme-chip.active {
+  background: rgba(255, 255, 255, 0.20);
+  border-color: rgba(160, 240, 255, 0.72);
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(140, 232, 255, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* 2x2 Quick Action Buttons */
+.ctx-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ctx-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(244, 248, 255, 0.90);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.ctx-action-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.ctx-action-btn.danger:hover {
+  color: var(--danger);
+  background: rgba(251, 113, 133, 0.18);
+  border-color: rgba(251, 113, 133, 0.45);
+}
+
+.ctx-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.ctx-icon {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ctx-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.72);
+}
+
+.swatch-spatial     { background: linear-gradient(135deg, #98f0ff 0%, #3a4a68 50%, #c896ff 100%); }
+.swatch-obsidian    { background: linear-gradient(135deg, #647088 0%, #161820 58%, #282c3a 100%); }
+.swatch-clear       { background: linear-gradient(135deg, #ffffff 0%, #a5f3fc 34%, #f0abfc 68%, #fde68a 100%); }
+.swatch-aurora      { background: linear-gradient(135deg, #6ee7b7 0%, #0f3a46 52%, #38bdf8 100%); }
+.swatch-sakura      { background: linear-gradient(135deg, #ffd6e8 0%, #5e3252 52%, #f9a8d4 100%); }
+.swatch-amber       { background: linear-gradient(135deg, #fde68a 0%, #46301e 55%, #f59e0b 100%); }
+.swatch-fluted      { background: repeating-linear-gradient(90deg, #dff8ff 0 2px, #2b4559 2px 4px); }
+.swatch-chrome      { background: linear-gradient(135deg, #ffffff 0%, #4b5563 45%, #e5e7eb 75%, #1f2937 100%); }
+.swatch-ice         { background: linear-gradient(135deg, #ffffff 0%, #dbeafe 65%, #bfdbfe 100%); }
+.swatch-cyber       { background: linear-gradient(135deg, #22d3ee 0%, #0f172a 50%, #e879f9 100%); }
+.swatch-marshmallow { background: linear-gradient(135deg, #fff8ed 0%, #f7d9bd 65%, #f49777 100%); }
+.swatch-grimoire    { background: linear-gradient(135deg, #d4af57 0%, #24193a 52%, #a855f7 100%); }
+.swatch-pixel       { background: linear-gradient(180deg, #3b5998 0%, #172554 100%); border-radius: 3px; }
+.swatch-leica       { background: radial-gradient(circle at 75% 28%, #ef4444 0 24%, transparent 28%), linear-gradient(135deg, #9ca3af 0%, #272a30 70%); }
+
+/* =========================================================================
+   THEME 2: OBSIDIAN LIQUID GLASS (Konsept A — Deep Smoked High-Contrast Crystal)
+   ========================================================================= */
+body[data-theme="obsidian"] .bubble,
+body[data-theme="obsidian"] .chatbox {
+  background:
+    radial-gradient(100% 75% at 12% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 50%),
+    radial-gradient(95% 75% at 88% 100%, rgba(125, 226, 255, 0.12) 0%, transparent 52%),
+    linear-gradient(160deg, rgba(44, 48, 58, 0.78) 0%, rgba(16, 18, 24, 0.86) 55%, rgba(22, 24, 32, 0.84) 100%);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.55),
+    0 2px 10px rgba(0, 0, 0, 0.32),
+    inset 0 1.25px 1.5px rgba(255, 255, 255, 0.44),
+    inset 0 -1px 1px rgba(135, 225, 255, 0.22);
+}
+
+body[data-theme="obsidian"] .bubble::before,
+body[data-theme="obsidian"] .chatbox::before,
+body[data-theme="obsidian"] .glass-popover::before {
+  background: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(175, 232, 255, 0.36) 22%,
+    rgba(255, 255, 255, 0.08) 52%,
+    rgba(130, 220, 255, 0.34) 84%,
+    rgba(255, 255, 255, 0.52) 100%
+  );
+}
+
+body[data-theme="obsidian"] .glass-popover {
+  background:
+    radial-gradient(100% 75% at 12% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 50%),
+    linear-gradient(160deg, rgba(36, 40, 50, 0.92) 0%, rgba(14, 16, 22, 0.96) 100%);
+}
+
+body[data-theme="obsidian"] .bubble-tail-fill {
+  fill: rgba(22, 24, 32, 0.86);
+}
+
+body[data-theme="obsidian"] .bubble-tail-stroke {
+  stroke: rgba(185, 225, 245, 0.42);
+}
+
+body[data-theme="obsidian"] .send-btn {
+  background: linear-gradient(145deg, #ffffff 0%, #dbe7f5 100%);
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #141720;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff;
+}
+
+body[data-theme="obsidian"] .steer-btn.active {
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.34), rgba(217, 119, 6, 0.22));
+  color: #fde047;
+}
+
+body[data-theme="obsidian"] .pill-btn {
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.32) 0%, transparent 52%),
+    linear-gradient(145deg, rgba(64, 70, 84, 0.72) 0%, rgba(18, 20, 28, 0.88) 100%);
+}
+
+/* =========================================================================
+   THEME 3: CLEAR CRYSTAL LIQUID GLASS (Konsept B — Apple iOS 26 Water-Lens)
+   ========================================================================= */
+body[data-theme="clear"] .bubble,
+body[data-theme="clear"] .chatbox {
+  background:
+    radial-gradient(110% 70% at 18% -8%, rgba(255, 255, 255, 0.46) 0%, transparent 48%),
+    radial-gradient(100% 75% at 86% 106%, rgba(255, 185, 248, 0.30) 0%, transparent 52%),
+    radial-gradient(90% 65% at 10% 100%, rgba(135, 242, 255, 0.24) 0%, transparent 50%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(160, 182, 225, 0.16) 50%, rgba(185, 160, 235, 0.22) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.26),
+    inset 0 2px 3px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 3px rgba(190, 235, 255, 0.40),
+    inset 2px 0 3px rgba(255, 210, 250, 0.28),
+    inset -2px 0 3px rgba(155, 245, 255, 0.28);
+  backdrop-filter: blur(24px) saturate(190%);
+}
+
+body[data-theme="clear"] .bubble::before,
+body[data-theme="clear"] .chatbox::before,
+body[data-theme="clear"] .glass-popover::before {
+  padding: 1.6px;
+  background: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(130, 246, 255, 0.78) 20%,
+    rgba(255, 255, 255, 0.28) 44%,
+    rgba(244, 168, 255, 0.76) 72%,
+    rgba(255, 235, 160, 0.65) 88%,
+    rgba(255, 255, 255, 0.92) 100%
+  );
+}
+
+body[data-theme="clear"] .glass-popover {
+  background:
+    radial-gradient(110% 70% at 18% -8%, rgba(255, 255, 255, 0.36) 0%, transparent 48%),
+    radial-gradient(100% 75% at 86% 106%, rgba(240, 175, 255, 0.28) 0%, transparent 52%),
+    linear-gradient(160deg, rgba(72, 82, 114, 0.74) 0%, rgba(44, 48, 76, 0.80) 55%, rgba(68, 52, 92, 0.78) 100%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.34),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 2px rgba(175, 238, 255, 0.38);
+}
+
+body[data-theme="clear"] .bubble-tail-fill {
+  fill: rgba(190, 200, 236, 0.30);
+}
+
+body[data-theme="clear"] .bubble-tail-stroke {
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 1.4;
+}
+
+body[data-theme="clear"] .bubble-body,
+body[data-theme="clear"] .bubble-title,
+body[data-theme="clear"] .chat-input {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.82), 0 0 2px rgba(0, 0, 0, 0.65);
+}
+
+body[data-theme="clear"] .pill-tools {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.65);
+}
+
+body[data-theme="clear"] .send-btn {
+  background:
+    radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.72) 0%, transparent 56%),
+    rgba(255, 255, 255, 0.32);
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+body[data-theme="clear"] .pill-btn {
+  border-color: rgba(255, 255, 255, 0.62);
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.68) 0%, transparent 52%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(165, 205, 255, 0.24) 60%, rgba(225, 175, 255, 0.30) 100%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.26),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.88),
+    inset 0 -1px 2px rgba(160, 240, 255, 0.45);
+}
+
+/* =========================================================================
+   THEME 4: AURORA EMERALD LIQUID GLASS (Northern Lights Teal & Mint Crystal)
+   ========================================================================= */
+body[data-theme="aurora"] .bubble,
+body[data-theme="aurora"] .chatbox {
+  background:
+    linear-gradient(180deg, rgba(220, 255, 246, 0.16) 0%, transparent 28%),
+    radial-gradient(115% 85% at 12% -5%, rgba(94, 244, 198, 0.30) 0%, transparent 54%),
+    radial-gradient(110% 85% at 88% 108%, rgba(56, 189, 248, 0.28) 0%, transparent 54%),
+    linear-gradient(160deg, rgba(32, 82, 88, 0.46) 0%, rgba(12, 30, 40, 0.58) 54%, rgba(16, 46, 62, 0.54) 100%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.36),
+    inset 0 1.5px 2px rgba(185, 255, 236, 0.56),
+    inset 0 -1.5px 2px rgba(56, 189, 248, 0.36);
+}
+
+body[data-theme="aurora"] .bubble::before,
+body[data-theme="aurora"] .chatbox::before,
+body[data-theme="aurora"] .glass-popover::before {
+  background: linear-gradient(
+    136deg,
+    rgba(235, 255, 248, 0.90) 0%,
+    rgba(110, 231, 183, 0.72) 24%,
+    rgba(255, 255, 255, 0.10) 52%,
+    rgba(56, 189, 248, 0.68) 82%,
+    rgba(195, 255, 245, 0.75) 100%
+  );
+}
+
+body[data-theme="aurora"] .glass-popover {
+  background:
+    radial-gradient(110% 80% at 14% 0%, rgba(110, 231, 183, 0.22) 0%, transparent 52%),
+    linear-gradient(160deg, rgba(18, 52, 60, 0.88) 0%, rgba(10, 24, 34, 0.94) 100%);
+}
+
+body[data-theme="aurora"] .bubble-tail-fill { fill: rgba(16, 44, 58, 0.62); }
+body[data-theme="aurora"] .bubble-tail-stroke { stroke: rgba(110, 231, 183, 0.58); }
+body[data-theme="aurora"] .pet-zone::before {
+  background: radial-gradient(circle, rgba(110, 231, 183, 0.16) 0%, rgba(56, 189, 248, 0.08) 46%, transparent 72%);
+}
+
+/* =========================================================================
+   THEME 5: SAKURA QUARTZ LIQUID GLASS (Rose Crystal & Pearl Blush)
+   ========================================================================= */
+body[data-theme="sakura"] .bubble,
+body[data-theme="sakura"] .chatbox {
+  background:
+    linear-gradient(180deg, rgba(255, 240, 248, 0.22) 0%, transparent 28%),
+    radial-gradient(115% 85% at 14% -5%, rgba(255, 196, 228, 0.34) 0%, transparent 54%),
+    radial-gradient(110% 85% at 88% 108%, rgba(253, 214, 186, 0.26) 0%, transparent 54%),
+    linear-gradient(160deg, rgba(116, 62, 96, 0.44) 0%, rgba(44, 24, 42, 0.56) 54%, rgba(68, 34, 58, 0.52) 100%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.34),
+    inset 0 1.5px 2px rgba(255, 235, 246, 0.62),
+    inset 0 -1.5px 2px rgba(249, 168, 212, 0.38);
+}
+
+body[data-theme="sakura"] .bubble::before,
+body[data-theme="sakura"] .chatbox::before,
+body[data-theme="sakura"] .glass-popover::before {
+  background: linear-gradient(
+    136deg,
+    rgba(255, 250, 252, 0.92) 0%,
+    rgba(251, 182, 218, 0.78) 24%,
+    rgba(255, 255, 255, 0.12) 52%,
+    rgba(253, 210, 178, 0.72) 84%,
+    rgba(255, 240, 248, 0.80) 100%
+  );
+}
+
+body[data-theme="sakura"] .glass-popover {
+  background:
+    radial-gradient(110% 80% at 14% 0%, rgba(251, 182, 218, 0.24) 0%, transparent 52%),
+    linear-gradient(160deg, rgba(78, 42, 66, 0.88) 0%, rgba(36, 20, 36, 0.94) 100%);
+}
+
+body[data-theme="sakura"] .bubble-tail-fill { fill: rgba(66, 36, 58, 0.60); }
+body[data-theme="sakura"] .bubble-tail-stroke { stroke: rgba(251, 182, 218, 0.62); }
+body[data-theme="sakura"] .pet-zone::before {
+  background: radial-gradient(circle, rgba(251, 182, 218, 0.16) 0%, rgba(253, 214, 186, 0.08) 46%, transparent 72%);
+}
+
+/* =========================================================================
+   THEME 6: AMBER STUDIO LIQUID GLASS (Warm Smoked Bronze & Champagne Gold)
+   ========================================================================= */
+body[data-theme="amber"] .bubble,
+body[data-theme="amber"] .chatbox {
+  background:
+    linear-gradient(180deg, rgba(255, 246, 224, 0.18) 0%, transparent 28%),
+    radial-gradient(115% 85% at 14% -5%, rgba(253, 224, 148, 0.30) 0%, transparent 54%),
+    radial-gradient(110% 85% at 88% 108%, rgba(245, 158, 66, 0.26) 0%, transparent 54%),
+    linear-gradient(160deg, rgba(96, 68, 40, 0.48) 0%, rgba(32, 24, 18, 0.62) 54%, rgba(52, 34, 22, 0.56) 100%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.40),
+    inset 0 1.5px 2px rgba(255, 244, 214, 0.56),
+    inset 0 -1.5px 2px rgba(251, 191, 36, 0.34);
+}
+
+body[data-theme="amber"] .bubble::before,
+body[data-theme="amber"] .chatbox::before,
+body[data-theme="amber"] .glass-popover::before {
+  background: linear-gradient(
+    136deg,
+    rgba(255, 250, 236, 0.90) 0%,
+    rgba(253, 224, 138, 0.74) 24%,
+    rgba(255, 255, 255, 0.10) 52%,
+    rgba(245, 158, 66, 0.68) 84%,
+    rgba(255, 242, 210, 0.78) 100%
+  );
+}
+
+body[data-theme="amber"] .glass-popover {
+  background:
+    radial-gradient(110% 80% at 14% 0%, rgba(253, 224, 138, 0.22) 0%, transparent 52%),
+    linear-gradient(160deg, rgba(66, 48, 30, 0.90) 0%, rgba(28, 20, 14, 0.95) 100%);
+}
+
+body[data-theme="amber"] .bubble-tail-fill { fill: rgba(52, 36, 22, 0.66); }
+body[data-theme="amber"] .bubble-tail-stroke { stroke: rgba(253, 224, 138, 0.58); }
+body[data-theme="amber"] .pet-zone::before {
+  background: radial-gradient(circle, rgba(253, 224, 138, 0.15) 0%, rgba(245, 158, 66, 0.08) 46%, transparent 72%);
+}
+
+/* =========================================================================
+   ARCHITECTURAL THEME 7: FLUTED PRISM GLASS (UI 5.0 Vertical Reeded Glass)
+   ========================================================================= */
+body[data-theme="fluted"] .bubble,
+body[data-theme="fluted"] .chatbox {
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(215, 246, 255, 0.22) 0px,
+      rgba(255, 255, 255, 0.04) 2.5px,
+      rgba(10, 22, 34, 0.34) 4.5px,
+      rgba(145, 225, 255, 0.16) 6.5px
+    ),
+    linear-gradient(165deg, rgba(64, 96, 118, 0.62) 0%, rgba(20, 34, 48, 0.72) 58%, rgba(34, 62, 82, 0.66) 100%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.44),
+    0 0 24px rgba(135, 225, 255, 0.14),
+    inset 0 1.5px 2px rgba(235, 252, 255, 0.62),
+    inset 0 -1.5px 2px rgba(110, 210, 240, 0.36);
+}
+
+body[data-theme="fluted"] .bubble::before,
+body[data-theme="fluted"] .chatbox::before {
+  padding: 1.4px;
+  background: linear-gradient(180deg, rgba(240, 253, 255, 0.88) 0%, rgba(125, 220, 245, 0.45) 50%, rgba(220, 248, 255, 0.78) 100%);
+}
+
+body[data-theme="fluted"] .bubble-body,
+body[data-theme="fluted"] .bubble-title,
+body[data-theme="fluted"] .chat-input {
+  text-shadow: 0 1px 8px rgba(0, 12, 24, 0.92), 0 0 3px rgba(0, 12, 24, 0.78);
+}
+
+body[data-theme="fluted"] .bubble-tail-fill { fill: rgba(34, 60, 78, 0.78); }
+body[data-theme="fluted"] .bubble-tail-stroke { stroke: rgba(185, 240, 255, 0.65); }
+
+/* =========================================================================
+   ARCHITECTURAL THEME 8: LIQUID CHROME (Sculpted Mirror Mercury Bezel)
+   ========================================================================= */
+body[data-theme="chrome"] .bubble,
+body[data-theme="chrome"] .chatbox {
+  border-radius: 26px;
+  border: 2.5px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 24%, transparent 50%),
+    linear-gradient(160deg, rgba(26, 30, 38, 0.88) 0%, rgba(9, 11, 16, 0.94) 55%, rgba(22, 26, 34, 0.90) 100%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.58),
+    inset 0 2px 3px rgba(255, 255, 255, 0.36),
+    inset 0 -2px 4px rgba(190, 206, 228, 0.24);
+}
+
+body[data-theme="chrome"] .bubble::before,
+body[data-theme="chrome"] .chatbox::before,
+body[data-theme="chrome"] .glass-popover::before {
+  inset: -2.5px;
+  padding: 3px;
+  background: linear-gradient(
+    132deg,
+    #ffffff 0%,
+    #9ca6b8 14%,
+    #252c38 30%,
+    #eef4ff 48%,
+    #3d4759 66%,
+    #ffffff 84%,
+    #727d91 100%
+  );
+}
+
+body[data-theme="chrome"] .bubble-tail-fill { fill: rgba(18, 22, 30, 0.94); }
+body[data-theme="chrome"] .bubble-tail-stroke { stroke: #d8e2f0; stroke-width: 1.8; }
+
+body[data-theme="chrome"] .send-btn,
+body[data-theme="chrome"] .pill-btn {
+  background: linear-gradient(145deg, #ffffff 0%, #9aa4b5 48%, #2e3542 52%, #e5ecf7 100%);
+  border-color: rgba(255, 255, 255, 0.88);
+  color: #0e1118;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 1px #ffffff;
+}
+
+/* =========================================================================
+   ARCHITECTURAL THEME 9: FROSTED ICE BENTO (Bright Apple Milky Light Glass)
+   ========================================================================= */
+body[data-theme="frosted-ice"] .bubble,
+body[data-theme="frosted-ice"] .chatbox {
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 246, 255, 0.88) 65%, rgba(218, 236, 252, 0.88) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 14px 34px rgba(15, 28, 46, 0.24),
+    0 0 26px rgba(215, 240, 255, 0.28),
+    inset 0 2px 2px #ffffff,
+    inset 0 -1.5px 2px rgba(150, 192, 230, 0.45);
+  color: #162030;
+}
+
+body[data-theme="frosted-ice"] .bubble::before,
+body[data-theme="frosted-ice"] .chatbox::before {
+  background: linear-gradient(145deg, #ffffff 0%, rgba(190, 222, 250, 0.70) 55%, #ffffff 100%);
+}
+
+body[data-theme="frosted-ice"] .bubble-title,
+body[data-theme="frosted-ice"] .bubble-body,
+body[data-theme="frosted-ice"] .chat-input {
+  color: #162030;
+  text-shadow: none;
+}
+
+body[data-theme="frosted-ice"] .bubble-age,
+body[data-theme="frosted-ice"] .bubble-sep,
+body[data-theme="frosted-ice"] .chat-input::placeholder {
+  color: rgba(48, 64, 88, 0.62);
+  text-shadow: none;
+}
+
+body[data-theme="frosted-ice"] .mini-btn {
+  color: rgba(34, 48, 70, 0.72);
+}
+
+body[data-theme="frosted-ice"] .mini-btn:hover {
+  background: rgba(20, 40, 70, 0.10);
+  color: #0f172a;
+}
+
+body[data-theme="frosted-ice"] .pill-tools {
+  background: rgba(20, 40, 70, 0.08);
+  border-color: rgba(20, 40, 70, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body[data-theme="frosted-ice"] .pill-tool-btn {
+  color: #25354c;
+}
+
+body[data-theme="frosted-ice"] .picker-dot {
+  background: #334155;
+  box-shadow: none;
+}
+
+body[data-theme="frosted-ice"] .send-btn {
+  background: linear-gradient(145deg, #2c3e55, #182334);
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #ffffff;
+}
+
+body[data-theme="frosted-ice"] .bubble-tail-fill { fill: rgba(226, 240, 252, 0.92); }
+body[data-theme="frosted-ice"] .bubble-tail-stroke { stroke: #ffffff; }
+
+body[data-theme="frosted-ice"] .pill-btn {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(215, 232, 248, 0.86));
+  border-color: #ffffff;
+  color: #182334;
+}
+
+/* =========================================================================
+   ARCHITECTURAL THEME 10: CYBER-HUD TACTICAL (45° Chamfered Sci-Fi HUD)
+   ========================================================================= */
+body[data-theme="cyber-hud"] .bubble,
+body[data-theme="cyber-hud"] .chatbox {
+  border-radius: 4px;
+  clip-path: polygon(
+    14px 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0 calc(100% - 14px),
+    0 14px
+  );
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(34, 211, 238, 0.05) 0px,
+      rgba(34, 211, 238, 0.05) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(140deg, rgba(10, 26, 38, 0.88) 0%, rgba(12, 16, 28, 0.92) 55%, rgba(28, 12, 36, 0.88) 100%);
+  border: 1.5px solid rgba(34, 211, 238, 0.55);
+  box-shadow:
+    inset 0 0 16px rgba(34, 211, 238, 0.16),
+    inset 0 -2px 0 rgba(232, 121, 249, 0.65),
+    inset 0 2px 0 rgba(34, 211, 238, 0.80);
+  font-family: "Cascadia Code", "Consolas", monospace;
+}
+
+body[data-theme="cyber-hud"] .bubble::before,
+body[data-theme="cyber-hud"] .chatbox::before {
+  border-radius: 0;
+  padding: 1.8px;
+  background: linear-gradient(135deg, #22d3ee 0%, rgba(34, 211, 238, 0.18) 38%, rgba(232, 121, 249, 0.18) 62%, #e879f9 100%);
+}
+
+body[data-theme="cyber-hud"] .bubble-title {
+  color: #67e8f9;
+  letter-spacing: 0.03em;
+}
+
+body[data-theme="cyber-hud"] .chat-input,
+body[data-theme="pixel-rpg"] .chat-input {
+  font-size: 11.5px;
+}
+
+body[data-theme="cyber-hud"] .bubble-tail {
+  display: none;
+}
+
+body[data-theme="cyber-hud"] .pill-tools {
+  border-radius: 4px;
+  background: rgba(34, 211, 238, 0.10);
+  border-color: rgba(34, 211, 238, 0.42);
+}
+
+body[data-theme="cyber-hud"] .send-btn {
+  border-radius: 4px;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.35), rgba(232, 121, 249, 0.35));
+  border-color: #67e8f9;
+  color: #ecfeff;
+}
+
+body[data-theme="cyber-hud"] .pill-btn {
+  border-radius: 5px;
+  border-color: rgba(34, 211, 238, 0.65);
+  background: rgba(10, 22, 34, 0.88);
+  color: #67e8f9;
+}
+
+/* =========================================================================
+   ARCHITECTURAL THEME 11: COZY MARSHMALLOW (Plush Cream & Stitched Cocoa)
+   ========================================================================= */
+body[data-theme="marshmallow"] .bubble,
+body[data-theme="marshmallow"] .chatbox {
+  border-radius: 28px;
+  background: linear-gradient(180deg, #fffaf2 0%, #fae9d3 100%);
+  border: 2.5px solid #f2d4b4;
+  box-shadow:
+    0 12px 26px rgba(90, 56, 32, 0.24),
+    0 3px 0 #e6c19d,
+    inset 0 2px 0 #ffffff;
+  color: #4d3221;
+}
+
+body[data-theme="marshmallow"] .bubble::before,
+body[data-theme="marshmallow"] .chatbox::before {
+  inset: 4px;
+  border-radius: 22px;
+  padding: 0;
+  background: none;
+  border: 1.5px dashed rgba(154, 108, 72, 0.34);
+  -webkit-mask: none;
+  mask: none;
+}
+
+body[data-theme="marshmallow"] .bubble::after,
+body[data-theme="marshmallow"] .chatbox::after {
+  display: none;
+}
+
+body[data-theme="marshmallow"] .bubble-title,
+body[data-theme="marshmallow"] .bubble-body,
+body[data-theme="marshmallow"] .chat-input {
+  color: #4a3020;
+  text-shadow: none;
+}
+
+body[data-theme="marshmallow"] .bubble-age,
+body[data-theme="marshmallow"] .bubble-sep,
+body[data-theme="marshmallow"] .chat-input::placeholder {
+  color: rgba(114, 78, 52, 0.66);
+  text-shadow: none;
+}
+
+body[data-theme="marshmallow"] .mini-btn {
+  color: #8c5e3c;
+}
+
+body[data-theme="marshmallow"] .mini-btn:hover {
+  background: rgba(140, 94, 60, 0.12);
+  color: #4a3020;
+}
+
+body[data-theme="marshmallow"] .pill-tools {
+  background: rgba(214, 166, 124, 0.22);
+  border-color: rgba(176, 126, 86, 0.28);
+  box-shadow: none;
+}
+
+body[data-theme="marshmallow"] .pill-tool-btn { color: #7a4d2e; }
+body[data-theme="marshmallow"] .picker-dot { background: #b5764c; box-shadow: none; }
+
+body[data-theme="marshmallow"] .send-btn {
+  background: linear-gradient(145deg, #f8a98a, #e98364);
+  border-color: #ffd7c4;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(233, 131, 100, 0.38);
+}
+
+body[data-theme="marshmallow"] .bubble-tail-fill { fill: #fae9d3; }
+body[data-theme="marshmallow"] .bubble-tail-stroke { stroke: #e6c19d; stroke-width: 2; }
+
+body[data-theme="marshmallow"] .pill-btn {
+  background: #fff6e8;
+  border-color: #e6c19d;
+  color: #6b4228;
+  box-shadow: 0 4px 10px rgba(90, 56, 32, 0.22);
+}
+
+/* =========================================================================
+   ARCHITECTURAL THEME 12: ARCANE GRIMOIRE (Velvet, Antique Gold & Amethyst)
+   ========================================================================= */
+body[data-theme="grimoire"] .bubble,
+body[data-theme="grimoire"] .chatbox {
+  border-radius: 10px;
+  background:
+    radial-gradient(85% 65% at 50% 0%, rgba(168, 85, 247, 0.20) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(34, 24, 54, 0.94) 0%, rgba(18, 13, 30, 0.96) 100%);
+  border: 2px solid #c9a152;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.62),
+    inset 0 0 0 3px rgba(20, 14, 34, 0.95),
+    inset 0 0 0 4px rgba(201, 161, 82, 0.48);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+body[data-theme="grimoire"] .bubble::before {
+  content: "◆";
+  position: absolute;
+  inset: auto;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  height: auto;
+  padding: 0 4px;
+  background: #1c142d;
+  color: #c084fc;
+  font-size: 13px;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(192, 132, 252, 0.9);
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 0;
+}
+
+body[data-theme="grimoire"] .chatbox::before {
+  display: none;
+}
+
+body[data-theme="grimoire"] .bubble-title {
+  color: #ebd08c;
+  letter-spacing: 0.02em;
+}
+
+body[data-theme="grimoire"] .bubble-body,
+body[data-theme="grimoire"] .chat-input {
+  color: #f5ecdc;
+}
+
+body[data-theme="grimoire"] .pill-tools {
+  border-radius: 6px;
+  background: rgba(201, 161, 82, 0.12);
+  border-color: rgba(201, 161, 82, 0.45);
+}
+
+body[data-theme="grimoire"] .send-btn {
+  border-radius: 6px;
+  background: linear-gradient(145deg, #3e2860, #23163b);
+  border: 1.5px solid #d4af57;
+  color: #f6df9d;
+}
+
+body[data-theme="grimoire"] .bubble-tail-fill { fill: #161026; }
+body[data-theme="grimoire"] .bubble-tail-stroke { stroke: #c9a152; stroke-width: 1.8; }
+
+body[data-theme="grimoire"] .pill-btn {
+  border-color: #c9a152;
+  background: #1d1530;
+  color: #ebd08c;
+}
+
+/* =========================================================================
+   ARCHITECTURAL THEME 13: 16-BIT PIXEL RPG (Retro JRPG Stepped Dialog Box)
+   ========================================================================= */
+body[data-theme="pixel-rpg"] .bubble,
+body[data-theme="pixel-rpg"] .chatbox {
+  border-radius: 0;
+  background: linear-gradient(180deg, #213a7a 0%, #12204d 100%);
+  border: 3px solid #f4f7ff;
+  box-shadow:
+    0 0 0 3px #0c132b,
+    0 7px 0 2px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 3px #3b5fb5;
+  font-family: "Cascadia Code", "Consolas", monospace;
+}
+
+body[data-theme="pixel-rpg"] .bubble::before,
+body[data-theme="pixel-rpg"] .chatbox::before,
+body[data-theme="pixel-rpg"] .bubble::after,
+body[data-theme="pixel-rpg"] .chatbox::after {
+  display: none;
+}
+
+body[data-theme="pixel-rpg"] .bubble-title {
+  color: #fde047;
+  font-weight: 700;
+  text-shadow: 2px 2px 0 #0a1026;
+}
+
+body[data-theme="pixel-rpg"] .bubble-body,
+body[data-theme="pixel-rpg"] .chat-input {
+  color: #ffffff;
+  text-shadow: 1.5px 1.5px 0 #0a1026;
+}
+
+body[data-theme="pixel-rpg"] .pill-tools {
+  border-radius: 0;
+  background: #101c44;
+  border: 2px solid #8ea8e6;
+  box-shadow: none;
+}
+
+body[data-theme="pixel-rpg"] .send-btn,
+body[data-theme="pixel-rpg"] .pill-btn {
+  border-radius: 0;
+  background: #e2e8f0;
+  border: 2px solid #0c132b;
+  box-shadow: inset -2px -2px 0 #94a3b8, inset 2px 2px 0 #ffffff;
+  color: #0c132b;
+  font-weight: 800;
+}
+
+body[data-theme="pixel-rpg"] .bubble-tail-fill { fill: #12204d; }
+body[data-theme="pixel-rpg"] .bubble-tail-stroke { stroke: #f4f7ff; stroke-width: 2.5; }
+
+/* =========================================================================
+   ARCHITECTURAL THEME 14: SWISS LEICA HARDWARE (UI 4.0 Matte Precision)
+   ========================================================================= */
+body[data-theme="swiss-leica"] .bubble,
+body[data-theme="swiss-leica"] .chatbox {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #35383e 0%, #24262b 100%);
+  border: 3px solid #9da2aa;
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+body[data-theme="swiss-leica"] .bubble::before {
+  display: none;
+}
+
+/* Precision camera focus-ruler tick marks along bottom edge of Swiss Leica chat dock */
+body[data-theme="swiss-leica"] .chatbox {
+  padding-bottom: 12px;
+}
+
+body[data-theme="swiss-leica"] .chatbox::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  top: auto;
+  height: 6px;
+  padding: 0;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(220, 224, 232, 0.48) 0px,
+      rgba(220, 224, 232, 0.48) 1px,
+      transparent 1px,
+      transparent 6px
+    );
+  -webkit-mask: none;
+  mask: none;
+}
+
+body[data-theme="swiss-leica"] .bubble::after,
+body[data-theme="swiss-leica"] .chatbox::after {
+  display: none;
+}
+
+/* Signature single Leica Red LED accent */
+body[data-theme="swiss-leica"] .status-dot {
+  background: #e52521;
+  box-shadow: 0 0 6px rgba(229, 37, 33, 0.72);
+}
+
+body[data-theme="swiss-leica"] .bubble-tail {
+  display: none;
+}
+
+body[data-theme="swiss-leica"] .pill-tools {
+  border-radius: 6px;
+  background: #1b1d21;
+  border-color: #555a63;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+body[data-theme="swiss-leica"] .send-btn {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #4b4f57, #2f3238);
+  border: 1px solid #8a9099;
+  color: #f4f6f8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+body[data-theme="swiss-leica"] .pill-btn {
+  border-radius: 7px;
+  background: #2b2e34;
+  border-color: #8f959e;
+  color: #f2f4f7;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes bob-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes bob-working {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+@keyframes bob-waiting {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.04); }
+}
+
+@keyframes hop-celebrate {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-11px); }
+}
+
+@keyframes pet-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.10); }
+  100% { transform: scale(1); }
+}

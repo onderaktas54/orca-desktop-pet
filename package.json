@@ -1,0 +1,22 @@
+{
+  "name": "orca-desktop-pet",
+  "version": "1.0.0",
+  "description": "Always-on-top Liquid Glass desktop companion for live Orca AI chats — 16 animated 3D mascots, 14 UI themes, 5 live poses, and zero native C++ build requirements.",
+  "main": "main.cjs",
+  "license": "MIT",
+  "keywords": [
+    "orca",
+    "desktop-pet",
+    "electron",
+    "liquid-glass",
+    "ai-agent",
+    "companion",
+    "3d-mascot"
+  ],
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

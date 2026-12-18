@@ -1,0 +1,15 @@
+node_modules/
+pet-state.json
+baslat-pet.cmd
+3d-source/
+assets/concepts/
+.env
+.env.*
+.local.env
+*.pem
+*.key
+.orca/
+*.blend1
+*.log
+.DS_Store
+Thumbs.db
